@@ -83,11 +83,12 @@ jobs:
           java-version: 21
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-36 build-tools-36.0.0
+          packages: "platforms;android-36 build-tools;36.0.0"
       - name: 安装 Web 依赖并构建离线包
         run: |
           npm ci --no-audit --no-fund
           npm run build:single
+          mkdir -p capacitor-app/www
           cp dist-single/index.html capacitor-app/www/index.html
           cp dist-single/icon.svg dist-single/icon-192.png dist-single/icon-512.png dist-single/manifest.webmanifest capacitor-app/www/
       - name: 安装 Capacitor 壳依赖并同步
