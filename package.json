@@ -1,0 +1,36 @@
+{
+  "name": "computelevel-twoc",
+  "version": "4.2.0",
+  "private": true,
+  "description": "计算机等级考试选择题 / 大题 / 知识点刷题应用；进度本地保存，无遥测。",
+  "scripts": {
+    "lint": "node scripts/lint.js",
+    "test": "node scripts/lint.js && node --test tests/*.test.js tests/integration/*.test.js",
+    "test:unit": "node --test tests/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:regression": "node --test tests/*.test.js tests/integration/*.test.js",
+    "test:e2e": "node tests/e2e/puppeteer-e2e.js",
+    "test:perf": "node scripts/perf-measure.js && node scripts/perf-gate.js",
+    "test:coverage": "node scripts/coverage-gate.js",
+    "test:bundle": "node scripts/bundle-gate.js",
+    "test:a11y": "node scripts/a11y-check.js",
+    "test:list": "node tests/e2e/list-baseline.js",
+    "test:csp": "node scripts/csp-audit.js",
+    "test:integrity": "node scripts/integrity-measure-r4.js",
+    "test:negative": "node scripts/negative-probe.js",
+    "normalize": "node scripts/normalize-papers.js",
+    "build": "node scripts/build.js",
+    "build:single": "node scripts/build.js --single",
+    "android": "node scripts/android-sync.js && cd capacitor-app && npx cap copy android",
+    "measure": "node scripts/perf-measure.js",
+    "measure:baseline": "node scripts/baseline-measure.js",
+    "gate": "npm run lint && npm test && npm run test:coverage && npm run test:bundle && npm run test:list && npm run test:a11y && npm run test:csp && npm run test:integrity"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3",
+    "puppeteer-core": "^22.15.0"
+  }
+}

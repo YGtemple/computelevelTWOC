@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  网络安全配置：应用本体为离线本地包（assets/public 内文件），不发起远程请求。
+  全局禁止明文流量；未配置任何放行域名。如未来接入官方大纲/帮助页，须在此显式声明域名。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

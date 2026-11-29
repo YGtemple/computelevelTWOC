@@ -1,0 +1,8 @@
+{
+	"appId": "com.ygtemple.computeleveltwoc",
+	"appName": "等级考刷题",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	}
+}

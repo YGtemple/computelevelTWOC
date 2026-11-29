@@ -1,0 +1,259 @@
+  .code-block { font-size: 14px; }
+}
+
+/* 模拟考试中查看答案按钮 */
+.exam-show-answer-btn {
+  background: #fff3e0;
+  color: #e65100;
+  border: 1px solid #ff9800;
+  margin-top: 12px;
+}
+.exam-show-answer-btn:hover {
+  background: #ffe0b2;
+}
+.exam-answer-tip {
+  background: #fff3e0;
+  color: #e65100;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-top: 8px;
+  display: none;
+}
+.exam-answer-tip.show { display: block; }
+
+
+/* 解析区域优化 */
+.answer-section {
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+  border-left: 4px solid #667eea;
+  border-radius: 0 8px 8px 0;
+  padding: 16px;
+  margin-top: 16px;
+}
+.answer-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+  align-items: baseline;
+}
+.answer-label {
+  font-weight: 600;
+  color: #667eea;
+  min-width: 70px;
+}
+.answer-value {
+  flex: 1;
+}
+#expText {
+  background: white;
+  padding: 12px;
+  border-radius: 6px;
+  line-height: 1.8;
+  margin-top: 8px;
+}
+.de-section {
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.de-section-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.de-section-content {
+  line-height: 1.8;
+  color: #444;
+  font-size: 14px;
+}
+.de-warning {
+  background: #fff8e1;
+  border-left: 3px solid #ffc107;
+}
+.de-extra {
+  background: #e8f5e9;
+  border-left: 3px solid #4caf50;
+}
+
+
+/* ========== 交互式大题答题样式 ========== */
+.big-interactive {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 2px solid #e3f2fd;
+}
+.big-interactive .mode-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.big-interactive .mode-btn {
+  padding: 6px 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 13px;
+}
+.big-interactive .mode-btn.active {
+  background: #4a90d9;
+  color: white;
+  border-color: #4a90d9;
+}
+.fill-input {
+  display: inline-block;
+  width: 100px;
+  padding: 2px 6px;
+  border: 2px solid #ff9800;
+  border-radius: 4px;
+  background: #fff8e1;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  text-align: center;
+  margin: 0 2px;
+}
+.fill-input:focus {
+  outline: none;
+  border-color: #4a90d9;
+  background: #e3f2fd;
+}
+.fill-input.correct {
+  border-color: #4caf50;
+  background: #e8f5e9;
+  color: #2e7d32;
+  font-weight: 600;
+}
+.fill-input.wrong {
+  border-color: #f44336;
+  background: #ffebee;
+  color: #c62828;
+}
+.fill-num {
+  display: inline-block;
+  background: #ff9800;
+  color: white;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.code-editor {
+  width: 100%;
+  min-height: 200px;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  background: #fafafa;
+  color: #333;
+}
+.code-editor:focus {
+  outline: none;
+  border-color: #4a90d9;
+  background: white;
+}
+.submit-area {
+  margin-top: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.score-display {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.score-display.full { background: #e8f5e9; color: #2e7d32; }
+.score-display.partial { background: #fff3e0; color: #e65100; }
+.score-display.zero { background: #ffebee; color: #c62828; }
+.answer-compare {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.answer-compare .compare-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+  align-items: baseline;
+}
+.answer-compare .compare-label {
+  font-weight: 600;
+  min-width: 60px;
+  font-size: 13px;
+}
+.answer-compare .compare-user {
+  color: #1565c0;
+  font-family: Consolas, monospace;
+}
+.answer-compare .compare-correct {
+  color: #2e7d32;
+  font-family: Consolas, monospace;
+}
+/* 手机端背题模式 */
+.mobile-review .answer-box {
+  background: #e8f5e9;
+  border-left: 4px solid #4caf50;
+  padding: 12px;
+  border-radius: 0 8px 8px 0;
+}
+.mobile-review .analysis-box {
+  background: #fff8e1;
+  border-left: 4px solid #ffc107;
+  padding: 12px;
+  border-radius: 0 8px 8px 0;
+  margin-top: 8px;
+}
+/* 代码块中的填空高亮 */
+.code-block .blank-marker {
+  background: #fff3e0;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #e65100;
+  font-weight: 600;
+}
+/* 设备提示 */
+.device-hint {
+  background: #e3f2fd;
+  color: #1565c0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+
+/* 完整试卷模拟考试样式 */
+.exam-section-indicator {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.exam-nav-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+
