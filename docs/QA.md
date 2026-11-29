@@ -34,7 +34,11 @@
 
 - 未修复基线：单元/集成 53/53 通过，但上述浏览器缺陷仍存在，证明旧测试覆盖不足。
 - 最终本地结果：`npm test` 的 lint、单元与集成 **68/68 通过**；`npm run build` 成功；真实 Chromium `npm run test:e2e` **30/30 通过**，包含真实 reload、两项精确显示案例、缓存内容指纹、断网重载和 390px 移动布局。
-- 远端 CI、Pages 与线上复验结果在部署完成后追加；在证据齐全前不得标记全部完成。
+- 修复提交：[`5939ffec6d63641207293b64bc111629d67c23dc`](https://github.com/YGtemple/computelevelTWOC/commit/5939ffec6d63641207293b64bc111629d67c23dc)。
+- 远端 [CI #8](https://github.com/YGtemple/computelevelTWOC/actions/runs/46277612104)：**Success**，`test / e2e / android` 三个 job 全部成功。
+- [Pages #6](https://github.com/YGtemple/computelevelTWOC/actions/runs/46277855917)：由上述 CI 成功后触发，**build / deploy 均 Success**。
+- 线上真实 Chromium 复验通过：搜索“指针”27 条可见结果的字面实体/`<br>` 为 0；`RandomAccessFile` 7 条结果无字面 `&nbsp;`；“算法的有穷性”解析含 6 个真实 `<br>`、无字面 `<br>`。保留旧已答 1 题，新答 1 题后为“已做 2 / 今日 1 / 连续 1”，真实 reload 后仍为 2 / 1 / 1。
+- 旧 Service Worker 控制的页面首次仍可能显示旧内容；本次通过**正常 reload 一次**让新 SW 接管后即通过，未手工清除缓存。线上新缓存名为 `computelevel-v4.2.0-a36a1a362d70`。
 
 ## 既有 v1.0.0 安装包的实机补测（Main 提供）
 
@@ -43,6 +47,18 @@
 - 因上述实测，**旧 v1.0.0 的“EXE/APK 从未启动验证”限制已解除**；但 MuMu 不是实体 Android 手机，不能扩大写成实体手机验证。
 - 两端 v1.0.0 首页连续打卡仍显示 0，证明该缺陷跨端存在。修复后的 v1.0.1 新包须重新由 Main 复测；旧包结果不自动继承给新包。
 
+## 同步重建的 v1.0.1 安装包（待 Main 复测）
+
+旧 v1 单文件源码已补齐连续打卡的本地日期持久化，版本升为 1.0.1；22 项打卡断言通过，题库区间逐字节未变。三包均在干净 worktree 重建并完成解包一致性、APK 签名/权限、PE/asar 与无头 Chromium 检查，但云主机无 Wine/adb，**不能标记新包已通过运行时实测**。
+
+| 新包 | SHA-256 |
+| --- | --- |
+| Windows 单文件 portable EXE | `44dabca65b8e8be21cdc1024f2ce068b726d02c09405e357d477c16600bdc843` |
+| Windows 目录 ZIP | `465267a9c937b8882e419999f3e13e8db4e82ca39d357704894917046c6db229` |
+| Android universal APK | `2d03e3ee2ffd1efd43146790d71a7f0fe29a23e7ed3c49469718f017b2e8c334` |
+
+APK 包名保持 `org.openquiz.leveltwoc`，versionCode 10001 / versionName 1.0.1；Windows 包未做正式代码签名，APK 使用本地一次性 debug 密钥。完整构建与复测清单见随包《TEST-REPORT-1.0.1》。
+
 ## 保留的验证边界
 
-当前网页版的 CI/Android 构建成功不等同于新网页或新安装包已经通过 Main 复测。旧 v1.0.0 已有上述 Windows 与 MuMu 实测；本次网页修复及 v1.0.1 新包必须分别记录自己的验证结果，不混用证据。
+本次网页修复已有自动化线上复验，仍待 Main 按计划人工复测；v1.0.1 新 EXE/APK 也待 Main 在 Windows 与 MuMu 复测。旧 v1.0.0 的实机结果、本轮 CI/Pages 结果和新包的静态结果分别记录，不相互冒充。
