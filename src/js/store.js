@@ -10,12 +10,30 @@ const CURRENT_KEY = 'cquiz_v16';
 const LEGACY_KEY = 'cquiz_v15';
 const SCHEMA_VERSION = 16;
 
+/** 本地时区日期键 YYYY-MM-DD，用于今日计数与连续打卡判定。 */
+function dateKey(d) {
+  const n = d instanceof Date ? d : new Date(Number(d) || Date.now());
+  const y = n.getFullYear();
+  const m = String(n.getMonth() + 1).padStart(2, '0');
+  const day = String(n.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function offsetDateKey(offsetDays) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return dateKey(d);
+}
+
 function createStore(adapter) {
   const mem = adapter || memoryAdapter();
   let state = freshState();
 
   function freshState() {
-    return { schema: SCHEMA_VERSION, answered: {}, wrongs: [], favorites: [] };
+    return {
+      schema: SCHEMA_VERSION, answered: {}, wrongs: [], favorites: [],
+      todayDate: '', todayCount: 0, streakDays: 0, lastAnswerDate: '',
+    };
   }
 
   function memoryAdapter() {
@@ -54,6 +72,12 @@ function createStore(adapter) {
     };
     out.wrongs = list(raw.wrongs);
     out.favorites = list(raw.favorites);
+    const dateStr = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : '';
+    const nonNegInt = v => Math.max(0, Math.floor(Number(v) || 0));
+    out.todayDate = dateStr(raw.todayDate);
+    out.todayCount = nonNegInt(raw.todayCount);
+    out.streakDays = nonNegInt(raw.streakDays);
+    out.lastAnswerDate = dateStr(raw.lastAnswerDate);
     return out;
   }
 
@@ -71,7 +95,21 @@ function createStore(adapter) {
       parsed = null; // 损坏快照：回退空状态，不抛断应用
     }
     state = sanitize(parsed);
-    if (migrated) save(); // 旧键数据迁移到新键后回写一次
+    // 跨天加载：今日计数按本地日期过期清零；连续天数的增减在下一次首次作答时按
+    // lastAnswerDate 判定。断档多日（最近作答早于昨天）时，旧连续天数已失效，加载即清零。
+    const today = dateKey(new Date());
+    const yesterday = offsetDateKey(-1);
+    let dirty = false;
+    if (state.todayDate !== today) {
+      state.todayDate = today;
+      state.todayCount = 0;
+      dirty = true;
+    }
+    if (state.lastAnswerDate && state.lastAnswerDate !== today && state.lastAnswerDate !== yesterday) {
+      state.streakDays = 0;
+      dirty = true;
+    }
+    if (migrated || dirty) save(); // 旧键迁移或统计过期回写一次
     return state;
   }
 
@@ -94,6 +132,7 @@ function createStore(adapter) {
     const correct = typeof answer === 'boolean' ? answer : !!(answer && answer.correct);
     const selected = typeof answer === 'object' && answer ? answer.selected : null;
     const prev = state.answered[key];
+    const firstAnswer = !prev;
     state.answered[key] = {
       selected: (answer && answer.selected) || (prev && prev.selected) || null,
       correct,
@@ -105,6 +144,21 @@ function createStore(adapter) {
       state.wrongs = state.wrongs.filter(x => x !== key);
     } else if (!state.wrongs.includes(key)) {
       state.wrongs.push(key);
+    }
+    // 仅首次作答计入今日计数与连续打卡；同日重复作答不增。
+    if (firstAnswer) {
+      const today = dateKey(new Date());
+      if (state.todayDate !== today) {
+        state.todayDate = today;
+        state.todayCount = 0;
+      }
+      state.todayCount += 1;
+      if (state.lastAnswerDate !== today) {
+        state.streakDays = state.lastAnswerDate === offsetDateKey(-1)
+          ? state.streakDays + 1
+          : 1;
+        state.lastAnswerDate = today;
+      }
     }
     save();
     return state;
@@ -144,6 +198,10 @@ function createStore(adapter) {
       answered: state.answered,
       wrongs: state.wrongs,
       favorites: state.favorites,
+      todayDate: state.todayDate,
+      todayCount: state.todayCount,
+      streakDays: state.streakDays,
+      lastAnswerDate: state.lastAnswerDate,
     };
   }
 
@@ -183,6 +241,16 @@ function createStore(adapter) {
       if (!state.favorites.includes(id)) state.favorites.push(id);
       result.imported++;
     }
+    // 统计字段合并：连续天数取并集最大值；今日计数仅在同日快照间取大；
+    // 最近作答日期取较新者；今日日期不被过期快照回写。
+    if (clean.todayDate && clean.todayDate === state.todayDate && clean.todayCount > state.todayCount) {
+      state.todayCount = clean.todayCount;
+    } else if (!state.todayDate) {
+      state.todayDate = clean.todayDate;
+      state.todayCount = clean.todayCount;
+    }
+    if (clean.streakDays > state.streakDays) state.streakDays = clean.streakDays;
+    if (clean.lastAnswerDate > state.lastAnswerDate) state.lastAnswerDate = clean.lastAnswerDate;
     result.merged = true;
     // 回写合并后快照计数与集合，供 UI 提示使用（均为本地记录，不含身份字段）。
     result.answered = Object.keys(state.answered).length;
@@ -205,5 +273,5 @@ function createStore(adapter) {
 
 if (typeof window !== 'undefined') window.CQ_STORE_FACTORY = createStore;
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { createStore, CURRENT_KEY, LEGACY_KEY, SCHEMA_VERSION };
+  module.exports = { createStore, CURRENT_KEY, LEGACY_KEY, SCHEMA_VERSION, dateKey };
 }

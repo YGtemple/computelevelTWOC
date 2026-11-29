@@ -6,7 +6,7 @@
 
 (function (global) {
   function attach(scope) {
-    const { state, bank, store, $, E, EA, switchPage, api } = scope;
+    const { state, bank, store, $, E, EA, BT, BH, switchPage, api } = scope;
 
     function startMockExam() {
       // 选择题随机抽 20 道（去重签名）；大题只从「有参考答案」池抽取，
@@ -82,16 +82,16 @@
       detail.innerHTML = `
         <div class="big-detail-card">
           <div class="bd-meta"><span class="tag tag-${EA(b.cat)}">${E(scope.catName(b.cat))}</span><span class="tag tag-${EA(b.type || b.qtype)}">${E(scope.bigTypeLabel(b))}</span></div>
-          <h2 class="bd-title">${E((b.title || b.question || '').slice(0, 60))}</h2>
+          <h2 class="bd-title">${BH(BT(b.title || b.question || '').slice(0, 60))}</h2>
           ${b.code ? `<pre class="bd-code"><code>${E(b.code)}</code></pre>` : ''}
-          <div class="bd-question">${scope.NL(b.question || b.title || '')}</div>
+          <div class="bd-question">${BH(b.question || b.title || '')}</div>
           <div class="bd-actions">
             ${answered ? `<button type="button" class="detail-btn" data-action="toggleBigAnswer" aria-expanded="false">查看参考答案与解析 ▼</button>`
               : '<div class="bd-note">本题未收录参考答案与解析，仅可对照题目自评。</div>'}
           </div>
           <div class="bd-answer is-hidden" data-answer-box>
-            ${b.answer ? `<div class="as-row"><span class="label">参考答案：</span><span class="ans-correct">${scope.NL(b.answer)}</span></div>` : ''}
-            ${b.analysis ? `<div class="exp-text">${scope.NL(b.analysis)}</div>` : ''}
+            ${b.answer ? `<div class="as-row"><span class="label">参考答案：</span><span class="ans-correct">${BH(b.answer)}</span></div>` : ''}
+            ${b.analysis ? `<div class="exp-text">${BH(b.analysis)}</div>` : ''}
           </div>
         </div>`;
       renderMockHeader();

@@ -145,7 +145,6 @@
     function clearAll() {
       store.clearAll();
       state.recentQuestionIds = [];
-      state.todayCount = 0;
       state.collapsedSections = {};
       hideConfirm();
       win.alert('所有本地进度已清空！');

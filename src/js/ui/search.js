@@ -5,7 +5,7 @@
 
 (function (global) {
   function attach(scope) {
-    const { state, bank, $, E, EA, recordOf, api } = scope;
+    const { state, bank, $, E, EA, BH, recordOf, api } = scope;
 
     function openSearchResults() {
       const box = $('searchResults');
@@ -25,9 +25,9 @@
 
     function resultItem(kind, id, title, cat, ans) {
       const action = kind === 'choice' ? 'reviewQuestion' : kind === 'big' ? 'openBig' : 'openKnowledge';
-      const meta = ans ? `<span class="rq-ans">答案：${E(ans)}</span>` : '';
+      const meta = ans ? `<span class="rq-ans">答案：${BH(ans)}</span>` : '';
       return `<div class="search-result-item" role="button" tabindex="0" data-action="${action}" data-id="${EA(id)}">
-        <div class="rq-text">${E(title)}</div>
+        <div class="rq-text">${BH(title)}</div>
         <div class="rq-meta"><span class="tag tag-${EA(cat)}">${E(scope.catName(cat))}</span>${meta}${statusTag(id)}</div>
       </div>`;
     }

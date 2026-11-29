@@ -101,9 +101,49 @@ async function main() {
     // 1. 首屏题量与核验披露
     const total = await page.$eval('#sbTotal', el => el.textContent);
     record('首屏选择题题量 7442', total === '7442', `实测 ${total}`);
+    const swSource = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
+    record('离线缓存名包含构建内容指纹', /const CACHE_NAME = "computelevel-v[^"]+-[0-9a-f]{12}"/.test(swSource));
     const note = await page.$eval('#sourceNote', el => el.textContent);
     record('披露答案未逐题核定', note.includes('未逐题核定'));
     record('披露空题干排除规则', note.includes('排除'));
+
+    // 1b. 精确线上回归：搜索“指针”及 RandomAccessFile 条目不显示字面实体。
+    await page.type('#searchInput', '指针');
+    await page.waitForFunction(() => document.querySelectorAll('#searchResultsList .rq-text').length > 0, { timeout: 5000 });
+    const pointerTexts = await page.$$eval('#searchResultsList .rq-text', els => els.map(el => el.textContent));
+    record('搜索“指针”结果无字面实体或换行标签', pointerTexts.length > 0 && pointerTexts.every(t => !/&nbsp;|<br\s*\/?\s*>/i.test(t)));
+
+    await page.$eval('#searchInput2', (el) => { el.value = 'RandomAccessFile'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForFunction(() => [...document.querySelectorAll('#searchResultsList .rq-text')].some(el => el.textContent.includes('RandomAccessFile')), { timeout: 5000 });
+    const randomAccessTexts = await page.$$eval('#searchResultsList .rq-text', els => els.map(el => el.textContent));
+    record('RandomAccessFile 精确条目无 &nbsp;', randomAccessTexts.some(t => t.includes('RandomAccessFile')) && randomAccessTexts.every(t => !t.includes('&nbsp;')), randomAccessTexts.join(' | ').slice(0, 180));
+
+    // 1c. 精确线上回归：“算法的有穷性”作答后的解析不得显示字面 <br>。
+    await page.$eval('#searchInput2', (el) => { el.value = '算法的有穷性'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForFunction(() => [...document.querySelectorAll('#searchResultsList .rq-text')].some(el => el.textContent.includes('算法的有穷性')), { timeout: 5000 });
+    await domClick(page, '#searchResultsList [data-action="reviewQuestion"]');
+    await page.waitForFunction(() => document.querySelector('.page.active')?.id === 'page-quiz', { timeout: 5000 });
+    const finiteQuestion = await page.$eval('#questionText', el => el.textContent);
+    record('进入“算法的有穷性”精确题目', finiteQuestion.includes('算法的有穷性') && !finiteQuestion.includes('&nbsp;'), finiteQuestion);
+    await page.click('#optionsList [data-action="selectOption"]');
+    await page.waitForFunction(() => !document.getElementById('answerSection').classList.contains('is-hidden'), { timeout: 3000 });
+    const finiteExp = await page.$eval('#expText', el => ({ text: el.textContent, breaks: el.querySelectorAll('br').length }));
+    record('“算法的有穷性”解析无字面 <br> 且真实换行', !/<br\s*\/?\s*>/i.test(finiteExp.text) && finiteExp.breaks >= 3, `brElements=${finiteExp.breaks}`);
+
+    // 1d. 真实 reload：已做、今日做题、连续打卡全部从 localStorage 恢复。
+    await domClick(page, '.nav-item[data-page="home"]');
+    await page.waitForFunction(() => document.querySelector('.page.active')?.id === 'page-home', { timeout: 3000 });
+    const readHomeStats = () => page.evaluate(() => ({
+      done: document.getElementById('sbDone').textContent.trim(),
+      today: document.getElementById('todayCount').textContent.trim(),
+      streak: document.getElementById('streakDays').textContent.trim(),
+    }));
+    const beforeReload = await readHomeStats();
+    record('作答后已做/今日/连续均为 1', beforeReload.done === '1' && beforeReload.today === '1' && beforeReload.streak === '1', JSON.stringify(beforeReload));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.getElementById('sbTotal')?.textContent === '7442', { timeout: 5000 });
+    const afterReload = await readHomeStats();
+    record('真实 reload 后已做/今日/连续仍为 1', afterReload.done === '1' && afterReload.today === '1' && afterReload.streak === '1', JSON.stringify(afterReload));
 
     // 2. 作答判分
     await page.click('[data-action="startQuiz"][data-mode="sequential"]');

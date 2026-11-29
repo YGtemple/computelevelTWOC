@@ -35,7 +35,7 @@
         fill.classList.remove(...fill.classList.values().filter(c => /^pct-\d+$/.test(c)));
         fill.classList.add(progressPctClass(total > 0 ? Math.round(done / total * 100) : 0));
       }
-      $('todayCount').textContent = state.todayCount;
+      $('todayCount').textContent = store.state.todayCount || 0;
       $('streakDays').textContent = store.state.streakDays || 0;
 
       renderHomeCatFilter(manifest);

@@ -12,6 +12,8 @@
     const E = esc.escapeHtml;
     const EA = esc.escapeAttr;
     const NL = esc.nl2brEsc;
+    const BT = esc.bankText;
+    const BH = esc.bankHtml;
 
     const state = {
       currentPage: 'home',
@@ -174,12 +176,14 @@
       const cat = catName(b.cat);
       const type = bigTypeLabel(b);
       const title = b.title || b.question || (cat + ' · ' + type);
+      const titlePlain = BT(title);
+      const titleShown = titlePlain.length > 40 ? titlePlain.slice(0, 40) + '…' : titlePlain;
       const paper = b.paper ? `<span class="big-paper">${E(b.paper)}</span>` : '';
       const badge = bigHasAnswer(b)
         ? ''
         : '<span class="tag tag-warn" title="本题未收录参考答案与解析，仅可对照题目自评">暂无参考答案</span>';
       return `<div class="big-item" role="button" tabindex="0" data-action="openBig" data-id="${EA(b.id)}">
-        <div class="big-title">${E(title.length > 40 ? title.slice(0, 40) + '…' : title)}</div>
+        <div class="big-title">${BH(titleShown)}</div>
         <div class="big-meta">
           <span class="tag tag-${EA(b.cat)}">${E(cat)}</span>
           <span class="tag tag-${EA(b.type || b.qtype)}">${E(type)}</span>${badge}${paper}
@@ -213,7 +217,7 @@
     }
 
     const scope = {
-      deps, bank, store, loader, C, esc, doc, win, state, E, EA, NL,
+      deps, bank, store, loader, C, esc, doc, win, state, E, EA, NL, BT, BH,
       get currentPage() { return state.currentPage; },
       $, catName, typeName, tagName,
       records, recordOf, isFav, isWrong,

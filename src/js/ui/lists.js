@@ -28,7 +28,7 @@
   ];
 
   function attach(scope) {
-    const { state, bank, store, loader, $, E, EA, records, recordOf, emptyState,
+    const { state, bank, store, loader, $, E, EA, BT, BH, records, recordOf, emptyState,
       pageSlice, pagerHtml, resetPage, LIST_RENDERERS, switchPage, bigCard, paintAccents, api } = scope;
 
     function buildFilterBar(containerId, options, activeKey, action) {
@@ -252,9 +252,11 @@
         const rec = recordOf(q.id);
         const icon = rec ? (rec.correct ? '✅' : '❌') : '⬜';
         const sideClass = state.bookType === 'wrong' ? 'is-wrong' : 'is-fav';
+        const plain = BT(q.q);
+        const shown = plain.length > 80 ? plain.slice(0, 80) + '…' : plain;
         return `<div class="big-item book-item ${sideClass}" role="button" tabindex="0" data-action="reviewQuestion" data-id="${EA(q.id)}">
           <div class="book-row">
-            <div class="big-title book-title">${startNo + i + 1}. ${E(q.q.length > 80 ? q.q.slice(0, 80) + '…' : q.q)}</div>
+            <div class="big-title book-title">${startNo + i + 1}. ${BH(shown)}</div>
             <span class="book-icon">${icon}</span>
           </div>
           <div class="big-meta">

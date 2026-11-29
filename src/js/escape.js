@@ -39,7 +39,67 @@ function asText(value) {
   return String(value);
 }
 
-const escape = { escapeHtml, escapeAttr, nl2brEsc, asText };
+/**
+ * 旧版题库片段实体白名单。题库 JSON 中的题干/选项/解析/大题题干是作者预编码的
+ * HTML 片段：纯文本特殊字符已写成实体，换行/排版写成真实标签。这里只解码白名单
+ * 命名实体与合法数字字符实体；未知实体（如代码里的取地址写法 &a;）原样保留，
+ * 其 & 随后由 escapeHtml 转义，不会被当成合法实体解码。
+ */
+const BANK_ENTITY_DECODE = {
+  nbsp: '\u00A0',   // 不换行空格
+  ensp: '\u2002',   // 半角空格
+  emsp: '\u2003',   // 全角空格
+  lt: '<',
+  gt: '>',
+  amp: '&',
+  quot: '"',
+  apos: "'",
+};
+
+/** 解码旧片段中的白名单实体；非法/未知实体保留原样（后续转义其 &）。 */
+function decodeBankEntities(value) {
+  return String(value).replace(/&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, name) => {
+    if (name[0] === '#') {
+      const code = name[1] === 'x' || name[1] === 'X'
+        ? parseInt(name.slice(2), 16)
+        : parseInt(name.slice(1), 10);
+      if (Number.isFinite(code) && code >= 32 && code <= 0x10ffff) return String.fromCodePoint(code);
+      return match;
+    }
+    const key = name.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(BANK_ENTITY_DECODE, key)
+      ? BANK_ENTITY_DECODE[key]
+      : match;
+  });
+}
+
+/**
+ * 剥离旧版标签：<br> 系列映射为换行；表格/块级边界映射为换行或空格；
+ * 其余一切标签（含恶意标签）整段移除，仅保留其内文本。
+ */
+function stripBankMarkup(value) {
+  return String(value)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(td|th|tr|div|p|li|h[1-6])\s*>/gi, '\n')
+    .replace(/<(td|th|tr|div|p|li|h[1-6]|table|thead|tbody|ul|ol|sup|sub|img|span|strong|em|b|i|a|hr|blockquote|code|pre)[^>]*>/gi, ' ')
+    .replace(/<[^>]*>/g, '');
+}
+
+/** 题库字段 → 纯文本（供 textContent 挂载；null/undefined → 空串）。 */
+function bankText(value) {
+  if (value === null || value === undefined) return '';
+  return decodeBankEntities(stripBankMarkup(value));
+}
+
+/**
+ * 题库字段 → 安全 innerHTML 文本上下文：归一化 → 转义 → 换行转固定 <br>。
+ * 除 <br> 外不输出任何题库来源标签。
+ */
+function bankHtml(value) {
+  return nl2brEsc(bankText(value));
+}
+
+const escape = { escapeHtml, escapeAttr, nl2brEsc, asText, bankText, bankHtml, decodeBankEntities, stripBankMarkup };
 
 // 浏览器全局挂载；Node 导出供测试。
 if (typeof window !== 'undefined') window.CQ_ESCAPE = escape;

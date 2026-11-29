@@ -7,7 +7,7 @@
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   function attach(scope) {
-    const { state, bank, store, loader, C, doc, win, $, E, EA, NL, records, recordOf, isFav, isWrong, switchPage, api } = scope;
+    const { state, bank, store, loader, C, doc, win, $, E, EA, BH, records, recordOf, isFav, isWrong, switchPage, api } = scope;
 
     function buildPracticeList(list, mode) {
       const seen = new Set();
@@ -109,7 +109,7 @@
       $('quizTags').innerHTML = catMapTags.join('');
 
       const qText = $('questionText');
-      qText.textContent = q.q;
+      qText.innerHTML = BH(q.q);
       const codeBlock = $('codeBlock');
       if (q.code) { codeBlock.classList.remove('is-hidden'); codeBlock.textContent = q.code; }
       else { codeBlock.classList.add('is-hidden'); codeBlock.textContent = ''; }
@@ -123,7 +123,7 @@
           else if (rec.selected === letter) cls += ' wrong';
         }
         return `<button type="button" class="${cls}" data-action="selectOption" data-idx="${i}" ${rec ? 'disabled' : ''}>
-          <span class="opt-letter">${letter}</span><span class="opt-text">${E(opt)}</span>
+          <span class="opt-letter">${letter}</span><span class="opt-text">${BH(opt)}</span>
         </button>`;
       }).join('');
 
@@ -139,21 +139,21 @@
           $('yourAns').textContent = rec.selected;
           $('yourAns').className = rec.correct ? 'ans-correct' : 'ans-wrong';
         } else yourRow.classList.add('is-hidden');
-        $('expText').textContent = q.exp || '暂无解析';
+        $('expText').innerHTML = BH(q.exp) || '暂无解析';
         const wrongExps = $('wrongExps');
         wrongExps.innerHTML = '';
         if (q.wrong_exps && q.wrong_exps.length) {
-          wrongExps.innerHTML = q.wrong_exps.map(w => `<div class="wrong-exp-item">⚠️ ${E(w)}</div>`).join('');
+          wrongExps.innerHTML = q.wrong_exps.map(w => `<div class="wrong-exp-item">⚠️ ${BH(w)}</div>`).join('');
         }
         const detail = $('detailExp');
         detail.classList.add('is-hidden');
         const de = q.detailed_exp;
         if (de) {
           detail.innerHTML = [
-            de.think ? `<div class="de-block"><div class="de-title">解题思路</div><div>${NL(de.think)}</div></div>` : '',
-            de.knowledge ? `<div class="de-block"><div class="de-title">涉及知识点</div><div>${NL(de.knowledge)}</div></div>` : '',
-            de.mistake ? `<div class="de-block"><div class="de-title">易错点</div><div>${NL(de.mistake)}</div></div>` : '',
-            de.extend ? `<div class="de-block"><div class="de-title">拓展</div><div>${NL(de.extend)}</div></div>` : '',
+            de.think ? `<div class="de-block"><div class="de-title">解题思路</div><div>${BH(de.think)}</div></div>` : '',
+            de.knowledge ? `<div class="de-block"><div class="de-title">涉及知识点</div><div>${BH(de.knowledge)}</div></div>` : '',
+            de.mistake ? `<div class="de-block"><div class="de-title">易错点</div><div>${BH(de.mistake)}</div></div>` : '',
+            de.extend ? `<div class="de-block"><div class="de-title">拓展</div><div>${BH(de.extend)}</div></div>` : '',
           ].join('');
         } else detail.innerHTML = '';
       } else {
@@ -174,13 +174,7 @@
       if (!q || recordOf(q.id)) return;
       const letter = String.fromCharCode(65 + idx);
       const correct = letter === q.ans;
-      const firstAnswer = !recordOf(q.id);
       store.recordAnswer(q.id, { selected: letter, correct });
-      if (firstAnswer) {
-        const today = new Date().toDateString();
-        if (state.todayDate !== today) { state.todayDate = today; state.todayCount = 0; }
-        state.todayCount += 1;
-      }
       rememberQuestion(q);
       renderQuestion();
     }

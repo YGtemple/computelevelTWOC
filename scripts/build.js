@@ -75,6 +75,22 @@ function listStatic(dirName) {
   return out;
 }
 
+/** 对本次实际产物做确定性内容指纹；任何源码或数据变化都生成新的离线缓存命名空间。 */
+function outputFingerprint(dir) {
+  const hash = crypto.createHash('sha256');
+  function walk(current, rel) {
+    const entries = fs.readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const full = path.join(current, entry.name);
+      const relPath = rel ? rel + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) walk(full, relPath);
+      else { hash.update(relPath); hash.update(fs.readFileSync(full)); }
+    }
+  }
+  walk(dir, '');
+  return hash.digest('hex').slice(0, 12);
+}
+
 function collectData() {
   const dataDir = path.join(SRC, 'data');
   const bag = {};
@@ -147,7 +163,7 @@ function main() {
   // 离线缓存脚本（分块产物模式生效；单文件模式下 sw.js 不注册）
   const rawVersion = require(path.join(SRC, 'js', 'constants.js')).APP_VERSION || '4.1.0';
   const version = String(rawVersion).replace(/^v/, '');
-  const cacheName = `computelevel-v${version}`;
+  const cacheName = `computelevel-v${version}-${outputFingerprint(outDir)}`;
   const precache = [
     './', './index.html', './manifest.webmanifest',
     './icon.svg', './icon-192.png', './icon-512.png',
