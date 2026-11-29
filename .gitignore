@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+baseline-extracted/
+capacitor-app/node_modules/
+capacitor-app/www/
+capacitor-app/android/app/build/
+capacitor-app/android/build/
+capacitor-app/android/capacitor-cordova-android-plugins/build/
+capacitor-app/android/.gradle/
+capacitor-app/android/local.properties

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a90d9">
+  <meta name="description" content="计算机等级考试选择题、大题与知识点刷题应用；进度保存在本地浏览器，不上传个人数据。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';">
+  <title>计算机等级考试刷题题库</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
+
+  <header class="header" id="header">
+    <button class="back-btn is-hidden" id="backBtn" type="button" data-action="goBack" aria-label="返回上一页">← 返回</button>
+    <h1 id="headerTitle">计算机等级考试刷题题库</h1>
+  </header>
+
+  <main class="content" id="mainContent">
+
+    <!-- 主页 -->
+    <section class="page active" id="page-home" aria-label="主页">
+      <div class="search-box">
+        <label class="visually-hidden" for="searchInput">搜索题目关键词</label>
+        <input type="search" id="searchInput" placeholder="🔍 搜索题目（如：指针、数组、Linux命令...）" autocomplete="off"
+               data-action="searchInput">
+      </div>
+      <div class="search-results is-hidden" id="searchResults" role="dialog" aria-label="搜索结果">
+        <div class="search-header">
+          <div class="search-box-in-result">
+            <label class="visually-hidden" for="searchInput2">搜索题目</label>
+            <input type="search" id="searchInput2" placeholder="🔍 搜索题目..." autocomplete="off" data-action="searchInput2">
+          </div>
+          <button class="search-close" type="button" data-action="hideSearchResults" aria-label="关闭搜索结果">✕</button>
+        </div>
+        <div id="searchResultsList"></div>
+      </div>
+
+      <div class="top-gradient">
+        <div class="top-stats" id="homeStatsBar">
+          <div class="top-stat-item"><div class="top-stat-num" id="sbTotal">–</div><div class="top-stat-label">总题数</div></div>
+          <div class="top-stat-item"><div class="top-stat-num" id="sbDone">0</div><div class="top-stat-label">已做</div></div>
+          <div class="top-stat-item"><div class="top-stat-num" id="sbRate">0%</div><div class="top-stat-label">正确率</div></div>
+          <div class="top-stat-item"><div class="top-stat-num" id="sbWrong">0</div><div class="top-stat-label">错题</div></div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <div class="progress-title">📊 学习进度</div>
+          <div class="progress-count" id="progressCount">0 / – 题</div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-mini"><div class="progress-mini-num" id="todayCount">0</div><div class="progress-mini-label">今日做题</div></div>
+          <div class="progress-mini blue"><div class="progress-mini-num" id="streakDays">0</div><div class="progress-mini-label">连续打卡(天)</div></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill progress-fill-init" id="progressFill"></div></div>
+        <div class="progress-info">
+          <span id="progressPercent">0%</span>
+          <span id="progressRemain">剩余 – 题</span>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="homeCatFilter" role="group" aria-label="科目筛选"></div>
+
+      <div class="mode-switch">
+        <button class="ms-btn all active" type="button" data-action="setHomeMode" data-mode="all">📋 全部题 (<span id="allCount">–</span>)</button>
+        <button class="ms-btn star" type="button" data-action="setHomeMode" data-mode="star">⭐ 精选题 (<span id="starCount">–</span>)</button>
+        <button class="ms-btn" id="dedupToggle" type="button" data-action="toggleDedup" title="同题同选项同答案的重复签名条目仅保留每组首条；原始条目保留未删">🔁 去重视图</button>
+      </div>
+
+      <div class="source-note" id="sourceNote"></div>
+
+      <div class="quick-start">
+        <button class="qs-btn" type="button" data-action="startQuiz" data-mode="sequential">📝 顺序·未做优先</button>
+        <button class="qs-btn secondary" type="button" data-action="startQuiz" data-mode="random">🎲 随机·避开重复</button>
+        <button class="qs-btn warn" type="button" data-action="startQuiz" data-mode="wrong">❌ 错题重练</button>
+      </div>
+      <div class="card-row-margin">
+        <button type="button" class="mock-exam-btn" data-action="startMockExam">📝 模拟考试（完整试卷，计时不限制）</button>
+      </div>
+
+      <div class="func-grid">
+        <div class="func-item" role="button" tabindex="0" data-action="switchPage" data-page="special" aria-label="专项刷题"><div class="func-icon">📚</div><div class="func-name">专项刷题</div></div>
+        <div class="func-item" role="button" tabindex="0" data-action="switchPage" data-page="papers" aria-label="套题真题"><div class="func-icon">📄</div><div class="func-name">套题真题</div></div>
+        <div class="func-item" role="button" tabindex="0" data-action="switchPage" data-page="big" aria-label="大题真题"><div class="func-icon">📋</div><div class="func-name">大题真题</div></div>
+        <div class="func-item" role="button" tabindex="0" data-action="switchPage" data-page="knowledge" aria-label="知识库"><div class="func-icon">💡</div><div class="func-name">知识库</div></div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">📚 专项刷题</div>
+          <div class="card-more" role="button" tabindex="0" data-action="switchPage" data-page="special">全部专项 ›</div>
+        </div>
+        <div class="special-grid" id="homeSpecial"></div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">📄 套题真题</div>
+          <div class="card-more" role="button" tabindex="0" data-action="switchPage" data-page="papers">全部套题 ›</div>
+        </div>
+        <div id="homePapers"></div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">📋 大题真题</div>
+          <div class="card-more" role="button" tabindex="0" data-action="switchPage" data-page="big">全部大题 ›</div>
+        </div>
+        <div id="homeBig"></div>
+      </div>
+    </section>
+
+    <!-- 专项刷题页 -->
+    <section class="page" id="page-special" aria-label="专项刷题">
+      <div class="search-box search-box--tight">
+        <label class="visually-hidden" for="specialSearch">搜索专项分类</label>
+        <input type="search" id="specialSearch" placeholder="🔍 搜索专项分类..." autocomplete="off" data-action="searchSpecial">
+      </div>
+      <div class="filter-bar" id="specialCatFilter" role="group" aria-label="专项科目筛选"></div>
+      <div id="specialList"></div>
+    </section>
+
+    <!-- 知识库 -->
+    <section class="page" id="page-knowledge" aria-label="知识库">
+      <div class="search-box search-box--tight">
+        <label class="visually-hidden" for="knowledgeSearch">搜索知识点</label>
+        <input type="search" id="knowledgeSearch" placeholder="🔍 搜索知识点..." autocomplete="off" data-action="searchKnowledge">
+      </div>
+      <div class="filter-bar" id="knowledgeFilter" role="group" aria-label="知识点分类筛选"></div>
+      <div id="knowledgeList"></div>
+    </section>
+
+    <!-- 我的 -->
+    <section class="page" id="page-mine" aria-label="我的">
+      <div class="profile-header">
+        <div class="avatar" aria-hidden="true">👤</div>
+        <div class="name">刷题学习者</div>
+        <div class="level" id="mineLevel">继续加油！</div>
+      </div>
+
+      <div class="exam-select-panel">
+        <div class="es-title">🎯 我的考试科目</div>
+        <div class="es-options" id="examCatOptions" role="group" aria-label="考试科目选择"></div>
+        <div class="es-hint" id="examCatHint">选择考试科目后，数据分析将仅针对该科目</div>
+      </div>
+
+      <div class="exam-guide-panel">
+        <div class="collapsible-header" role="button" tabindex="0" data-action="toggleSection" data-section="guide" aria-expanded="false">
+          <div class="guide-title no-margin">📋 考试指南</div>
+          <span class="collapsible-icon" id="guideIcon">▶</span>
+        </div>
+        <div class="collapsible-body is-hidden" id="guideBody">
+          <div class="guide-subtitle">了解考试结构、题型分布和备考要点</div>
+          <div class="guide-tabs" id="guideTabs"></div>
+          <div id="guideContent"></div>
+        </div>
+      </div>
+
+      <div class="detail-stats" id="mineStats"></div>
+
+      <div class="analysis-panel">
+        <div class="collapsible-header" role="button" tabindex="0" data-action="toggleSection" data-section="analysis" aria-expanded="false">
+          <div class="analysis-title no-margin">📊 学习数据分析</div>
+          <span class="collapsible-icon" id="analysisIcon">▶</span>
+        </div>
+        <div class="collapsible-body is-hidden" id="analysisBody">
+          <div class="pass-predict" id="passPredict"></div>
+          <div class="analysis-section"><div class="analysis-subtitle">📈 各科目学习进度</div><div id="catProgress"></div></div>
+          <div class="analysis-section"><div class="analysis-subtitle">🎯 各科目正确率</div><div id="catAccuracy"></div></div>
+          <div class="analysis-section"><div class="analysis-subtitle">💪 难度分析</div><div id="difficultyAnalysis"></div></div>
+          <div class="analysis-section"><div class="analysis-subtitle">⚠️ 薄弱知识点（需加强）</div><div id="weakPoints"></div></div>
+          <div class="analysis-section"><div class="analysis-subtitle">💡 学习建议</div><div id="studyAdvice"></div></div>
+        </div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" role="button" tabindex="0" data-action="showBook" data-book="wrong">
+          <span class="m-icon" aria-hidden="true">📕</span><span class="m-text">我的错题本</span>
+          <span class="m-badge" id="wrongCount">0</span><span class="m-arrow">›</span>
+        </div>
+        <div class="menu-item" role="button" tabindex="0" data-action="showBook" data-book="fav">
+          <span class="m-icon" aria-hidden="true">⭐</span><span class="m-text">我的收藏</span>
+          <span class="m-badge" id="favCount">0</span><span class="m-arrow">›</span>
+        </div>
+        <div class="menu-item" role="button" tabindex="0" data-action="switchPage" data-page="big"><span class="m-icon" aria-hidden="true">📋</span><span class="m-text">大题真题</span><span class="m-arrow">›</span></div>
+        <div class="menu-item" role="button" tabindex="0" data-action="switchPage" data-page="papers"><span class="m-icon" aria-hidden="true">📄</span><span class="m-text">套题真题</span><span class="m-arrow">›</span></div>
+        <div class="menu-item" role="button" tabindex="0" data-action="exportData"><span class="m-icon" aria-hidden="true">⬇️</span><span class="m-text">导出进度备份</span><span class="m-arrow">›</span></div>
+        <div class="menu-item" role="button" tabindex="0" data-action="importData"><span class="m-icon" aria-hidden="true">⬆️</span><span class="m-text">导入进度备份</span><span class="m-arrow">›</span></div>
+        <div class="menu-item" role="button" tabindex="0" data-action="openFeedback" data-kind="general"><span class="m-icon" aria-hidden="true">📮</span><span class="m-text">问题反馈 / 题目更正</span><span class="m-arrow">›</span></div>
+        <div class="menu-item" role="button" tabindex="0" data-action="confirmClear">
+          <span class="m-icon" aria-hidden="true">🗑️</span><span class="m-text text-danger">清除所有记录</span><span class="m-arrow">›</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 刷题页 -->
+    <section class="page" id="page-quiz" aria-label="刷题">
+      <div class="stats-bar" id="quizStatsBar">
+        <div class="sb-item"><div class="sb-num" id="qTotal">0</div><div class="sb-label">总题数</div></div>
+        <div class="sb-item"><div class="sb-num" id="qDone">0</div><div class="sb-label">已做</div></div>
+        <div class="sb-item"><div class="sb-num green" id="qCorrect">0</div><div class="sb-label">答对</div></div>
+        <div class="sb-item"><div class="sb-num red" id="qWrong">0</div><div class="sb-label">答错</div></div>
+        <div class="sb-item"><div class="sb-num green" id="qRate">0%</div><div class="sb-label">正确率</div></div>
+      </div>
+      <div class="quiz-header">
+        <div>
+          <span class="quiz-num" id="quizNum">第1题</span>
+          <span id="quizProgress"></span>
+          <span id="quizTimer" class="quiz-timer" aria-label="答题计时">⏱ 00:00</span>
+          <button class="btn btn-success exam-big-btn" id="examBigBtn" type="button" data-action="goToBigSection">📝 操作题</button>
+        </div>
+        <div class="quiz-header-actions">
+          <button type="button" class="pill-btn purple" data-action="jumpToQuestion">🔢 跳转</button>
+          <button type="button" class="ql-toggle-btn" data-action="toggleQuestionList">📋 列表</button>
+        </div>
+      </div>
+      <div class="quiz-tags" id="quizTags"></div>
+      <div class="relative-wrap">
+        <div class="question-text" id="questionText"></div>
+      </div>
+      <div class="code-block is-hidden" id="codeBlock"></div>
+      <div id="optionsList"></div>
+      <div id="feedbackArea"></div>
+      <div class="answer-section is-hidden" id="answerSection">
+        <div class="as-title">📝 答案解析</div>
+        <div class="as-row"><span class="label">正确答案：</span><span id="correctAns" class="ans-correct"></span></div>
+        <div class="as-row is-hidden" id="yourAnsRow"><span class="label">你的答案：</span><span id="yourAns" class="ans-wrong"></span></div>
+        <div class="exp-text" id="expText"></div>
+        <div class="wrong-exps" id="wrongExps"></div>
+        <div class="answer-actions">
+          <button class="detail-btn flex-1" type="button" data-action="toggleDetail">查看详细解析 ▼</button>
+          <button type="button" class="copy-btn flex-1" data-action="copyQuestion">📋 复制题目</button>
+        </div>
+        <div class="detail-content is-hidden" id="detailExp"></div>
+      </div>
+      <div class="quiz-bottom">
+        <button class="btn-prev" type="button" id="prevBtn" data-action="prevQuestion">上一题</button>
+        <button class="btn-fav" type="button" id="favBtn" data-action="toggleFav">☆ 收藏</button>
+        <button class="btn-wrong" type="button" id="wrongBtn" data-action="toggleWrong">✕ 错题</button>
+        <button class="btn-next" type="button" id="nextBtn" data-action="nextQuestion">下一题</button>
+      </div>
+      <div class="exam-entry" id="examBigEntry">
+        <button class="btn btn-success btn-lg" type="button" data-action="goToBigSection">📝 选择题完成，进入操作题部分 →</button>
+      </div>
+
+      <div class="ql-panel" id="qlPanel" data-action="closeQLOnBg" aria-label="题目列表面板">
+        <div class="ql-content">
+          <div class="ql-header">
+            <span class="ql-title">题目列表</span>
+            <button class="ql-close" type="button" data-action="toggleQuestionList" aria-label="关闭题目列表">×</button>
+          </div>
+          <div class="ql-stats" id="qlStats"></div>
+          <div class="ql-grid" id="qlGrid"></div>
+          <div class="ql-pagination">
+            <button class="ql-page-btn" type="button" id="qlPrevBtn" data-action="qlPrevPage">上一页</button>
+            <span class="ql-page-info" id="qlPageInfo"></span>
+            <button class="ql-page-btn" type="button" id="qlNextBtn" data-action="qlNextPage">下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 套题列表页 -->
+    <section class="page" id="page-papers" aria-label="套题真题">
+      <div class="search-box search-box--tight">
+        <label class="visually-hidden" for="paperSearch">搜索套题</label>
+        <input type="search" id="paperSearch" placeholder="🔍 搜索套题（如：2023、9月、C语言）..." autocomplete="off" data-action="searchPaper">
+      </div>
+      <div class="filter-bar" id="paperFilter" role="group" aria-label="套题科目筛选"></div>
+      <div id="papersList"></div>
+    </section>
+
+    <!-- 套题详情页 -->
+    <section class="page" id="page-paperDetail" aria-label="套题详情">
+      <div class="paper-detail" id="paperDetailContent"></div>
+    </section>
+
+    <!-- 大题列表页 -->
+    <section class="page" id="page-big" aria-label="大题真题">
+      <div class="search-box search-box--tight">
+        <label class="visually-hidden" for="bigSearch">搜索大题</label>
+        <input type="search" id="bigSearch" placeholder="🔍 搜索大题..." autocomplete="off" data-action="searchBig">
+      </div>
+      <div class="filter-bar" id="bigFilter" role="group" aria-label="大题科目筛选"></div>
+      <div class="filter-bar" id="bigTypeFilter" role="group" aria-label="大题题型筛选"></div>
+      <div class="ms-tabs" id="bigViewTabs" role="group" aria-label="大题分层视图"></div>
+      <div id="bigList"></div>
+    </section>
+
+    <!-- 大题详情页 -->
+    <section class="page" id="page-bigDetail" aria-label="大题详情">
+      <div class="big-detail" id="bigDetailContent"></div>
+    </section>
+
+    <!-- 知识点详情页 -->
+    <section class="page" id="page-knowledgeDetail" aria-label="知识点详情">
+      <div class="knowledge-detail" id="knowledgeDetailContent"></div>
+    </section>
+
+    <!-- 错题本/收藏本 -->
+    <section class="page" id="page-book" aria-label="错题本与收藏本">
+      <div class="filter-bar" id="bookFilter" role="group" aria-label="错题本或收藏本"></div>
+      <div id="bookList"></div>
+    </section>
+
+    <!-- 模拟考试结果 -->
+    <section class="page" id="page-analysis" aria-label="考试结果">
+      <div id="analysisContent"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="底部导航">
+    <div class="nav-item active" role="button" tabindex="0" data-action="switchPage" data-page="home"><div class="nav-icon" aria-hidden="true">🏠</div><div class="nav-label">主页</div></div>
+    <div class="nav-item" role="button" tabindex="0" data-action="switchPage" data-page="knowledge"><div class="nav-icon" aria-hidden="true">📚</div><div class="nav-label">知识库</div></div>
+    <div class="nav-item" role="button" tabindex="0" data-action="switchPage" data-page="mine"><div class="nav-icon" aria-hidden="true">👤</div><div class="nav-label">我的</div></div>
+  </nav>
+
+  <!-- 确认弹窗 -->
+  <div class="confirm-modal is-hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-box">
+      <div class="c-title" id="confirmTitle">确认清除</div>
+      <div class="c-text">确定要清除所有刷题记录吗？此操作不可恢复。</div>
+      <div class="c-btns">
+        <button class="btn-cancel" type="button" data-action="hideConfirm">取消</button>
+        <button class="btn-confirm" type="button" data-action="clearAll">确认清除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反馈 / 更正弹窗（本地生成文案，不联网上传） -->
+  <div class="confirm-modal is-hidden" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="confirm-box">
+      <div class="c-title" id="feedbackTitle">问题反馈 / 题目更正</div>
+      <div class="c-text" id="feedbackMeta">未关联具体题目</div>
+      <div class="fb-issues" role="group" aria-label="问题类型">
+        <button type="button" class="fb-issue active" data-action="setFeedbackIssue" data-issue="答案存疑">答案存疑</button>
+        <button type="button" class="fb-issue" data-action="setFeedbackIssue" data-issue="题干有误">题干有误</button>
+        <button type="button" class="fb-issue" data-action="setFeedbackIssue" data-issue="解析缺失">解析缺失</button>
+        <button type="button" class="fb-issue" data-action="setFeedbackIssue" data-issue="其他">其他</button>
+      </div>
+      <label class="visually-hidden" for="feedbackText">反馈说明</label>
+      <textarea id="feedbackText" rows="4" placeholder="请描述题目问题，如：答案应为 B、题干选项缺失…"></textarea>
+      <div class="fb-hint">本应用不联网上传反馈；复制后可通过仓库 Issue 或反馈渠道提交。题库答案未逐题核定，欢迎协助更正。</div>
+      <div class="c-btns">
+        <button class="btn-cancel" type="button" data-action="hideFeedback">取消</button>
+        <button class="btn-confirm" type="button" data-action="copyFeedback">复制反馈内容</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden aria-label="导入进度备份文件">
+
+  <div id="appError" class="app-error is-hidden" role="alert"></div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/escape.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/ui/core.js"></script>
+  <script src="js/ui/markdown.js"></script>
+  <script src="js/ui/home.js"></script>
+  <script src="js/ui/lists.js"></script>
+  <script src="js/ui/search.js"></script>
+  <script src="js/ui/detail.js"></script>
+  <script src="js/ui/quiz.js"></script>
+  <script src="js/ui/mine.js"></script>
+  <script src="js/ui/mock.js"></script>
+  <script src="js/ui/feedback.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
